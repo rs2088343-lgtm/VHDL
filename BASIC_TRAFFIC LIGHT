@@ -1,0 +1,87 @@
+--------------------------------------------------------------------------
+
+
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+
+
+entity TRAFFIC_LIGHT is
+ Port ( 
+            clk : in std_logic  ;
+--         led1 : out std_logic ;
+--         led2 : out std_logic ;
+--         led3 : out std_logic
+
+-- this below line is equal to the above 3 line          
+         led : out std_logic_vector (1 to 3) 
+         
+ );
+end TRAFFIC_LIGHT;
+
+architecture Behavioral of TRAFFIC_LIGHT is
+  signal counter  : integer range 0 to 50000000 ;
+  signal sec :  integer range  0 to  7 ;
+  
+  type tl_type is (red, yellow, green); -- this is an user define datatype or data 
+  signal TL : tl_type ;
+  
+
+begin
+
+processclk : process(clk)
+
+begin 
+      -- here we convert 50 MHZ cycle into the 1 sec signal 
+      -- the frequency of clk is 50 million , which mean 50 million cycle pass in 1 sec 
+     if(rising_edge(clk)) then --if counter count 50 million which mean 1 sec pass hogya hai
+        if(counter > 49999999) then  -- here counter count the 50 million second which pass in 1 sec
+           counter <= 0 ; -- so when the counter reach to 50 million which mean 1 sec pass or 1sec hogya hai 
+           
+        else   --
+           counter <= counter + 1 ;
+        end if ;   
+        
+        -- so we are counting the secound 
+        if(sec > 6) then 
+            sec <= 0;
+         elsif counter = 0 then  -- this mean counter ne 1 sec count kr liya hai or 50 million cycle pass ho gyi hai
+               sec <= sec+1 ;   
+          end if ;
+          --- sec are counted above  
+      end if ;  
+           
+end process ;
+
+stateProcess : process(clk)
+begin
+     if(rising_edge(clk)) then
+        
+          case  TL is
+           
+           when red =>  -- red for 2 sec 
+              led <= "100" ;
+              if(sec = 2) then 
+                TL <= yellow ;
+              end if ;
+                
+           when yellow => -- yellow for 1 sec 
+                led <= "010";
+              if(sec = 3) then 
+                TL <= green ;
+              end if ; 
+                 
+           when green => -- green for 4 sec
+                led <= "001";
+              if(sec = 6) then 
+                TL <= red ;
+              end if ;   
+           when others=>
+            TL <= red ; -- state is changinh
+            led <= "100" ;
+            
+         end case ;   
+    end if ;
+end process ;
+
+
+end Behavioral;
