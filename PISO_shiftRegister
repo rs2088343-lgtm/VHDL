@@ -1,0 +1,76 @@
+
+-- PISO 4 bit register 
+-- parallerly input and serial output 
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+
+
+entity PISO_4bitRegister is
+ Port ( 
+        q_in : in std_logic_vector(3 downto 0); -- parallel inputs 
+        mode : std_logic;
+        clk : in std_logic;
+        q_out : out std_logic
+  );
+end PISO_4bitRegister;
+
+architecture structural of PISO_4bitRegister is
+           -- for the D-FF outputs and the inputs of next D FF
+         signal q_input : std_logic_vector(2 downto 0);
+         --for the mux output
+         signal mux_out : std_logic_vector(2 downto 0);
+begin
+    DFF0 : entity work.D_flipFlop 
+      port  map(
+             clk => clk ,
+             D => q_in(0),
+             q => q_input(0)  --output of D FF       
+      );
+      
+    mux0 : entity work.MUX_2_1
+      port map(
+            S => mode,
+            A => q_in(1), --parallel input
+            B => q_input(0), --output of D FF as the input of the mux 
+            Y => mux_out(0) -- for the input of the next D FF 
+      );
+    
+        DFF1 : entity work.D_flipFlop 
+      port  map(
+             clk => clk ,
+             D => mux_out(0), -- previous mux output is the input of the next D FF 
+             q => q_input(1)  --output of D FF       
+      );
+      
+    mux1 : entity work.MUX_2_1
+      port map(
+            S => mode,
+            A => q_in(2), --parallel input
+            B => q_input(1), --output of D FF as the input of the mux 
+            Y => mux_out(1) -- for the input of the next D FF 
+      );
+
+    DFF2 : entity work.D_flipFlop 
+      port  map(
+             clk => clk ,
+             D => mux_out(1),
+             q => q_input(2)  --output of D FF       
+      );
+      
+    mux2 : entity work.MUX_2_1
+      port map(
+            S => mode,
+            A => q_in(3), --parallel input
+            B => q_input(2), --output of D FF as the input of the mux 
+            Y => mux_out(2) -- for the input of the next D FF 
+      );
+      
+      DFF3 : entity work.D_flipFlop 
+      port  map(
+             clk => clk ,
+             D => mux_out(2),
+             q => q_out  --output of D FF       
+      );
+  
+
+end structural;
