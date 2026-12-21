@@ -1,0 +1,83 @@
+
+---8bit_SISO Register 
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+
+
+entity shiftRegisters_SISO is
+ Port ( clk : in std_logic ;
+        seri_in : in std_logic ;
+        seri_out : out std_logic
+  );
+end shiftRegisters_SISO;
+
+architecture structural of shiftRegisters_SISO is
+          signal q_out :  std_logic_vector (7 downto 0); --for the internal output
+begin
+      DFF0 : entity work.D_flipFlop
+       port map (  --input of the 1st D-ff
+                  clk => clk ,
+                  D => seri_in ,
+                  q => q_out(0)
+       );
+       
+       -- now the second D-FF
+       DFF1 : entity work.D_flipFlop
+       port map (  --input of the 1st D-ff
+                  clk => clk ,
+                  D => q_out(0) ,
+                  q => q_out(1) 
+       );
+       
+       -- now the 3rd D-FF
+       DFF2 : entity work.D_flipFlop
+       port map (  --input of the 1st D-ff
+                  clk => clk ,
+                  D => q_out(1) ,
+                  q => q_out(2) 
+       );
+      
+
+       -- now the 4th D-FF
+       DFF3 : entity work.D_flipFlop
+       port map (  --input of the 1st D-ff
+                  clk => clk ,
+                  D => q_out(2) ,
+                  q => q_out(3) 
+       );
+       
+       -- now the 5th D-FF
+       DFF4 : entity work.D_flipFlop
+       port map (  --input of the 1st D-ff
+                  clk => clk ,
+                  D => q_out(3) ,
+                  q => q_out(4) 
+       );
+       
+       -- now the 6th D-FF
+       DFF5 : entity work.D_flipFlop
+       port map (  --input of the 1st D-ff
+                  clk => clk ,
+                  D => q_out(4) ,
+                  q => q_out(5) 
+       );
+       
+       -- now the 7th D-FF
+       DFF6 : entity work.D_flipFlop
+       port map (  --input of the 1st D-ff
+                  clk => clk ,
+                  D => q_out(5) ,
+                  q => q_out(6) 
+       );
+       
+       -- now the 8th D-FF
+       DFF7 : entity work.D_flipFlop
+       port map (  --input of the 1st D-ff
+                  clk => clk ,
+                  D => q_out(6) ,
+                  q => q_out(7) 
+       );
+       
+       seri_out <= q_out(7);  -- to get the serial out vlaue
+
+end structural;
