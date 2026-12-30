@@ -1,0 +1,66 @@
+
+
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+
+
+entity Basic_FSM1 is
+ Port ( 
+        clk : in std_logic;
+        Rst : in std_logic;
+        sw  :  in std_logic;
+        temp : in std_logic;
+        heater : out std_logic;
+        redLED : out std_logic;
+        greenLED : out std_logic
+ );
+end Basic_FSM1;
+
+architecture Behavioral of Basic_FSM1 is
+      type FSMStateType is(IDLE ,HEATING , READY);  -- this is an enumerated data type, mean user define data type 
+      signal state : FSMStateType ;
+begin
+--- now the FSM process 
+FSMProcess : process(rst,clk)
+ begin 
+    if Rst ='1' then
+       greenLED <= '0';
+       redLED <= '0';
+       heater <= '0';
+       state <= IDLE ;
+    elsif rising_edge(clk) then
+      case state is
+         when IDLE =>
+            greenLED <= '0' ;
+            redLED <= '0' ;
+            heater <= '0' ;
+            if sw ='1' then 
+                 state <= HEATING ; 
+             end if ;
+           when HEATING =>
+                redLED <= '1' ;
+                heater <= '1' ;
+                if sw = '0' then 
+                   state <= IDLE ;
+                 elsif temp = '1' then 
+                   state <= READY ;
+                   end if ;
+             when READY =>
+             redLED <= '0';
+             greenLED <= '1';
+             heater <= '0' ; 
+             if sw ='0' then 
+             state <= IDLE ;
+             
+             end if ;
+             when others =>
+                state <=IDLE ;
+          
+          end case ;  
+     
+     end if ; 
+     end process ;                  
+            
+
+
+end Behavioral;
